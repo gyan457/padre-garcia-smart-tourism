@@ -1,0 +1,27 @@
+workflows:
+  ios-unsigned:
+    name: iOS Unsigned Build
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Install CocoaPods
+        script: |
+          cd ios
+          if [ -f Podfile ]; then
+            sed -i '' "s/platform :ios, .*/platform :ios, '13.0'/" Podfile
+          fi
+          pod install
+      - name: Build unsigned iOS app
+        script: flutter build ios --release --no-codesign
+      - name: Package as unsigned IPA
+        script: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r DiscoverPadreGarcia.ipa Payload
+    artifacts:
+      - DiscoverPadreGarcia.ipa
