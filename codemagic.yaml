@@ -11,11 +11,12 @@ workflows:
         script: flutter pub get
       - name: Install CocoaPods
         script: |
+          flutter build ios --release --no-codesign --config-only
           cd ios
           if [ -f Podfile ]; then
             sed -i '' "s/platform :ios, .*/platform :ios, '13.0'/" Podfile
+            pod install
           fi
-          pod install
       - name: Build unsigned iOS app
         script: flutter build ios --release --no-codesign
       - name: Package as unsigned IPA
